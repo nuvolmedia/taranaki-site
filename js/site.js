@@ -90,18 +90,34 @@ function setMotion() {
 still.addEventListener('change', setMotion);
 setMotion();
 
-/* ----- 3D bottle: loads once the page has settled; the photo stays if WebGL is missing ----- */
+/* ----- 3D bottle: files download once the page is idle, but the scene is only built on the
+   visitor's first scroll, touch, mouse move or key press, so it never slows the page load.
+   The photo stays if WebGL is missing. ----- */
+const LABEL = 'img/label-flat.webp';
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
-const loadBottle = () => idle(async () => {
+const wake = ['scroll', 'pointermove', 'pointerdown', 'touchstart', 'keydown'];
+let started = false;
+
+async function startBottle() {
+  if (started) return;
+  started = true;
+  wake.forEach((t) => removeEventListener(t, startBottle));
   try {
     const { mountBottle } = await import('./bottle.js');
-    bottle = await mountBottle($('#bottle'), { src: 'img/label-flat.webp', still });
+    bottle = await mountBottle($('#bottle'), { src: LABEL, still });
     if (!bottle) return;
     $('.bottle__hint').hidden = false;
     if (scrollY && !still.matches) queue();
   } catch (e) {
     console.warn('3D bottle unavailable, keeping the photo', e);
   }
+}
+const warm = () => idle(() => {
+  import('./bottle.js').catch(() => {});
+  new Image().src = LABEL;
 });
-if (document.readyState === 'complete') loadBottle();
-else addEventListener('load', loadBottle, { once: true });
+
+wake.forEach((t) => addEventListener(t, startBottle, { passive: true }));
+if (scrollY) startBottle();
+if (document.readyState === 'complete') warm();
+else addEventListener('load', warm, { once: true });
