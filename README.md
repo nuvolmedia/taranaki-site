@@ -6,6 +6,8 @@ One-page site for Alpha Serenity by Taranaki Naturals. Plain HTML, CSS and JavaS
 
 - `index.html`: the page
 - `privacy.html`: privacy notice
+- `404.html`: shown for any missing page, links back to the home page
+- `pages/` and `products/`: redirects from the old store addresses to the home page
 - `css/tokens.css`: brand colours and fonts, the only place they are defined
 - `css/site.css`: layout and styles
 - `js/site.js`: scroll effects and flip cards
