@@ -1,0 +1,49 @@
+/* Alpha Serenity design tokens. The only file where colour values and font names may live.
+   The first block is the brand palette, unchanged. */
+
+:root {
+  /* Backgrounds */
+  --bg:           #0D1638;   /* page background */
+  --surface:      #172050;   /* card / section background */
+  --surface-2:    #1E2860;   /* elevated cards */
+
+  /* Brand */
+  --brand-navy:   #1B2254;   /* logo color — extracted from assets */
+  --label-navy:   #424970;   /* label color, secondary surfaces */
+  --green:        #68A860;   /* primary accent — extracted from assets */
+  --green-light:  #82C072;   /* hover states */
+  --green-dim:    rgba(104, 168, 96, 0.12);
+
+  /* Text */
+  --text:         #F0F4FF;   /* primary */
+  --text-muted:   #8892C4;   /* secondary — WCAG AA pass (~5.12:1 on --surface) */
+  --text-dim:     #7A84B8;   /* graphics only, fails AA as text */
+
+  /* Borders */
+  --border:       rgba(255, 255, 255, 0.07);
+  --border-green: rgba(104, 168, 96, 0.25);
+}
+
+/* Site additions: the store's own page colours, brought over with the design. */
+:root {
+  --text-soft:    #A9B8CD;   /* body copy on dark grounds */
+  --ink:          #141A3B;   /* text on light and amber grounds */
+  --white:        #FFFFFF;
+  --black:        #000000;   /* supplement facts panel only */
+  --amber:        #D9A040;   /* the 3pm card */
+  --amber-deep:   #B97B2A;
+  --shadow:       rgba(4, 8, 26, 0.55);
+  --glow-green:   rgba(104, 168, 96, 0.26);
+  --glow-blue:    rgba(66, 73, 112, 0.6);
+  --scrim:        rgba(13, 22, 56, 0.92);
+
+  --display: "Montserrat", "Montserrat Fallback", system-ui, sans-serif;
+  --body:    "Open Sans", "Open Sans Fallback", system-ui, sans-serif;
+  --facts:   Helvetica, Arial, sans-serif;   /* label facsimile */
+
+  --wrap: 1180px;
+  --gut:  clamp(20px, 4.5vw, 56px);
+  --r:    14px;
+  --r-sm: 8px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}

@@ -1,0 +1,107 @@
+// Scroll effects, flip cards and the phone buy bar. No libraries, no storage, no tracking.
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+/* ----- flip cards ----- */
+for (const card of $$('.flip')) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'flip__btn';
+  btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<span class="sr"></span><svg aria-hidden="true"><use href="#flip"/></svg>';
+  $('.sr', btn).textContent = `Flip the ${$('h3', card).textContent} card`;
+  btn.addEventListener('click', () => btn.setAttribute('aria-pressed', card.classList.toggle('is-flipped')));
+  card.append(btn);
+}
+
+/* ----- phone buy bar: shown while neither in-page button is on screen ----- */
+const bar = $('#bar');
+const seen = new Set();
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) seen[e.isIntersecting ? 'add' : 'delete'](e.target);
+  bar.classList.toggle('is-on', seen.size === 0);
+});
+$$('[data-cta]').forEach((a) => io.observe(a));
+
+/* ----- scroll ----- */
+const hero = $('#hero');
+const peaks = $$('[data-depth]', hero).map((el) => ({ el, d: +el.dataset.depth }));
+const tabs = $('#tabs');
+const tabEls = $$('.tabs__field span', tabs);
+const tabEnd = $('.tabs__end', tabs);
+const count = $('#tabcount');
+const word = $('#tabword');
+const scenes = $$('.scene');
+const inners = scenes.map((s) => $('.scene__in', s));
+let bottle = null;
+let queued = false;
+let lastCount = 7;
+
+function frame() {
+  queued = false;
+  // read everything first, then write
+  const vh = innerHeight;
+  const y = scrollY;
+  const heroH = hero.offsetHeight;
+  const tr = tabs.getBoundingClientRect();
+  const rects = scenes.map((s) => s.getBoundingClientRect());
+
+  if (y < heroH) {
+    for (const p of peaks) p.el.style.transform = `translate3d(0,${(y * p.d).toFixed(1)}px,0)`;
+    if (bottle) bottle.scroll(clamp(y / (heroH * 0.85)));
+  }
+  if (tr.top < vh && tr.bottom > 0) {
+    const p = clamp(-tr.top / (tr.height - vh));
+    let open = 7;
+    tabEls.forEach((el, i) => {
+      const q = clamp((p - 0.05 - i * 0.1) / 0.11);
+      el.style.setProperty('--p', q.toFixed(3));
+      if (q > 0.5) open--;
+    });
+    tabEnd.style.setProperty('--p', clamp((p - 0.58) / 0.2).toFixed(3));
+    if (open !== lastCount) {
+      lastCount = open;
+      count.textContent = open;
+      word.textContent = open === 1 ? 'tab open' : 'tabs open';
+    }
+  }
+  for (let i = 0; i < scenes.length - 1; i++) {
+    const covered = clamp(1 - (rects[i + 1].top - rects[i].top) / rects[i].height);
+    inners[i].style.transform = covered ? `scale(${(1 - covered * 0.06).toFixed(4)})` : '';
+  }
+}
+const queue = () => {
+  if (!queued) { queued = true; requestAnimationFrame(frame); }
+};
+
+function setMotion() {
+  if (still.matches) {
+    removeEventListener('scroll', queue);
+    removeEventListener('resize', queue);
+    [...peaks.map((p) => p.el), ...inners].forEach((el) => { el.style.transform = ''; });
+  } else {
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue, { passive: true });
+    if (scrollY) queue();   // at the top the CSS already shows the opening state
+  }
+}
+still.addEventListener('change', setMotion);
+setMotion();
+
+/* ----- 3D bottle: loads once the page has settled; the photo stays if WebGL is missing ----- */
+const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+const loadBottle = () => idle(async () => {
+  try {
+    const { mountBottle } = await import('./bottle.js');
+    bottle = await mountBottle($('#bottle'), { src: 'img/label-flat.webp', still });
+    if (!bottle) return;
+    $('.bottle__hint').hidden = false;
+    if (scrollY && !still.matches) queue();
+  } catch (e) {
+    console.warn('3D bottle unavailable, keeping the photo', e);
+  }
+});
+if (document.readyState === 'complete') loadBottle();
+else addEventListener('load', loadBottle, { once: true });
