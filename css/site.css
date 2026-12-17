@@ -68,6 +68,10 @@ body::after { inset: 0; background: url("../img/grain.webp"); opacity: .55; }
 .btn:focus-visible { outline-color: var(--white); }
 .btn--small { min-height: 44px; padding: 0 1.1rem; font-size: .95rem; }
 
+/* price line: the wording is --price-note in tokens.css */
+.price::after { content: var(--price-note); display: block; font-size: .95rem; line-height: 1.4; color: var(--text); }
+.hero .price::after { margin-top: .75rem; }
+
 /* ---------- header ---------- */
 .top { position: absolute; inset: 0 0 auto; z-index: 5; padding-top: 18px; }
 .top__in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; }
@@ -362,8 +366,10 @@ h1 { font-size: clamp(2.75rem, 6.3vw, 5.1rem); line-height: 1; letter-spacing: -
 }
 .final h2 span { display: inline-block; }
 .final h2 { font-size: clamp(2.5rem, 7vw, 5.2rem); letter-spacing: -.04em; line-height: 1; }
+.final__buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
+.final .price::after { margin-left: 1.2rem; }
 .final p { margin: 1.4rem auto 2rem; max-width: 46ch; font-size: 1.125rem; color: var(--text); }
-@media (max-width: 600px) { .final { --room: 21rem; } .final .btn { width: 100%; } }
+@media (max-width: 600px) { .final { --room: 21rem; } .final .btn { width: 100%; } .final .price::after { margin: .75rem 0 0; } }
 
 /* ---------- footer ---------- */
 .foot { background: var(--bg); padding-block: 2.5rem calc(3rem + env(safe-area-inset-bottom, 0px)); font-size: .9375rem; }

@@ -24,6 +24,10 @@
   --border-green: rgba(104, 168, 96, 0.25);
 }
 
+/* PRICE LINE, shown under the hero button and beside the final button.
+   If the Amazon price changes, delete the next line and both disappear. */
+:root { --price-note: "Under $10 on Amazon"; }
+
 /* Site additions: the store's own page colours, brought over with the design. */
 :root {
   --text-soft:    #A9B8CD;   /* body copy on dark grounds */
