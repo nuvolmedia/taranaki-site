@@ -27,7 +27,7 @@ $$('[data-cta]').forEach((a) => io.observe(a));
 
 /* ----- scroll ----- */
 const hero = $('#hero');
-const peaks = $$('[data-depth]', hero).map((el) => ({ el, d: +el.dataset.depth }));
+const layers = $$('[data-depth]', hero).map((el) => ({ el, d: +el.dataset.depth }));
 const tabs = $('#tabs');
 const tabEls = $$('.tabs__field span', tabs);
 const tabEnd = $('.tabs__end', tabs);
@@ -49,7 +49,7 @@ function frame() {
   const rects = scenes.map((s) => s.getBoundingClientRect());
 
   if (y < heroH) {
-    for (const p of peaks) p.el.style.transform = `translate3d(0,${(y * p.d).toFixed(1)}px,0)`;
+    for (const p of layers) p.el.style.transform = `translate3d(0,${(y * p.d).toFixed(1)}px,0)`;
     if (bottle) bottle.scroll(clamp(y / (heroH * 0.85)));
   }
   if (tr.top < vh && tr.bottom > 0) {
@@ -80,7 +80,7 @@ function setMotion() {
   if (still.matches) {
     removeEventListener('scroll', queue);
     removeEventListener('resize', queue);
-    [...peaks.map((p) => p.el), ...inners].forEach((el) => { el.style.transform = ''; });
+    [...layers.map((p) => p.el), ...inners].forEach((el) => { el.style.transform = ''; });
   } else {
     addEventListener('scroll', queue, { passive: true });
     addEventListener('resize', queue, { passive: true });
