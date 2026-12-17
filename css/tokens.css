@@ -35,7 +35,6 @@
   --shadow:       rgba(4, 8, 26, 0.55);
   --glow-green:   rgba(104, 168, 96, 0.26);
   --glow-blue:    rgba(66, 73, 112, 0.6);
-  --scrim:        rgba(13, 22, 56, 0.92);
   --veil:         rgba(13, 22, 56, 0.84);   /* over the hero photo, behind text */
   --veil-soft:    rgba(13, 22, 56, 0.66);
 
@@ -44,7 +43,7 @@
   --facts:   Helvetica, Arial, sans-serif;   /* label facsimile */
 
   --wrap: 1180px;
-  --gut:  clamp(20px, 4.5vw, 56px);
+  --gut:  max(clamp(20px, 4.5vw, 56px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --r:    14px;
   --r-sm: 8px;
   --ease: cubic-bezier(.2, .7, .2, 1);
