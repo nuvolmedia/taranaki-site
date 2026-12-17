@@ -1,4 +1,4 @@
-// Scroll effects, flip cards and the phone buy bar. No libraries, no storage, no tracking.
+// Scroll effects, flip cards, the quiz and the buy bar. No libraries, no storage, no tracking.
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -16,14 +16,44 @@ for (const card of $$('.flip')) {
   card.append(btn);
 }
 
-/* ----- phone buy bar: shown while neither in-page button is on screen ----- */
+/* ----- quiz: one answer at a time. Nothing is saved or sent. ----- */
+{
+  const box = $('.quiz__box');
+  const answers = $$('.quiz__a', box);
+  const cta = $('.btn', box);
+  const picks = document.createElement('div');
+  picks.className = 'quiz__tabs';
+  picks.setAttribute('role', 'group');
+  picks.setAttribute('aria-labelledby', 'quiz-title');
+  for (const a of answers) {
+    const btn = document.createElement('button');
+    const name = $('h3', a);
+    btn.type = 'button';
+    btn.textContent = name.textContent;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.addEventListener('click', () => {
+      for (const b of picks.children) b.setAttribute('aria-pressed', b === btn);
+      for (const x of answers) x.hidden = x !== a;
+      cta.hidden = false;
+    });
+    picks.append(btn);
+    name.className = 'sr';
+    a.hidden = true;
+  }
+  cta.hidden = true;
+  $('.quiz__answers', box).setAttribute('aria-live', 'polite');
+  box.prepend(picks);
+}
+
+/* ----- buy bar: on between the hero button leaving the top of the screen and the final button
+   arriving at the bottom. Each button is watched with the screen stretched past it, so a jump
+   straight to the footer still counts as having passed it. ----- */
 const bar = $('#bar');
-const seen = new Set();
-const io = new IntersectionObserver((entries) => {
-  for (const e of entries) seen[e.isIntersecting ? 'add' : 'delete'](e.target);
-  bar.classList.toggle('is-on', seen.size === 0);
-});
-$$('[data-cta]').forEach((a) => io.observe(a));
+let beforeHero = true;
+let reachedFinal = false;
+const showBar = () => bar.classList.toggle('is-on', !beforeHero && !reachedFinal);
+new IntersectionObserver(([e]) => { beforeHero = e.isIntersecting; showBar(); }, { rootMargin: '0px 0px 99999px 0px' }).observe($('#hero [data-cta]'));
+new IntersectionObserver(([e]) => { reachedFinal = e.isIntersecting; showBar(); }, { rootMargin: '99999px 0px 0px 0px' }).observe($('#final [data-cta]'));
 
 /* ----- scroll ----- */
 const hero = $('#hero');
