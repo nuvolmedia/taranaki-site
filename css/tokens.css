@@ -36,6 +36,8 @@
   --glow-green:   rgba(104, 168, 96, 0.26);
   --glow-blue:    rgba(66, 73, 112, 0.6);
   --scrim:        rgba(13, 22, 56, 0.92);
+  --veil:         rgba(13, 22, 56, 0.84);   /* over the hero photo, behind text */
+  --veil-soft:    rgba(13, 22, 56, 0.66);
 
   --display: "Montserrat", "Montserrat Fallback", system-ui, sans-serif;
   --body:    "Open Sans", "Open Sans Fallback", system-ui, sans-serif;
